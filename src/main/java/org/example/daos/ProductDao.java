@@ -16,19 +16,42 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.List;
 
-//TODO: Add JavaDoc Comments
+/**
+ * Data access object for products.
+ *
+ * @author Susan Ramos
+ */
 @Component
 public class ProductDao {
+    /**
+     * The JDBC template for querying the database.
+     */
     private final JdbcTemplate jdbcTemplate;
 
+    /**
+     * Creates a new product data access object.
+     *
+     * @param dataSource The data source for the DAO.
+     */
     public ProductDao(DataSource dataSource) {
         this.jdbcTemplate = new JdbcTemplate(dataSource);
     }
 
+    /**
+     * Gets all products.
+     *
+     * @return List of Product
+     */
     public List<Product> getAll(){
         return jdbcTemplate.query("SELECT * FROM products ORDER BY id;", this::mapToProduct);
     }
 
+    /**
+     * Gets a product by ID.
+     *
+     * @param id The ID of the product.
+     * @return Product
+     */
     public Product getById(int id){
         try{
             return jdbcTemplate.queryForObject("SELECT * FROM products WHERE id=?;", this::mapToProduct, id);
@@ -37,6 +60,12 @@ public class ProductDao {
         }
     }
 
+    /**
+     * Creates a new product.
+     *
+     * @param product The product to create.
+     * @return Product The created product.
+     */
     public Product create(Product product){
         //id, name, price
         String sql = "INSERT INTO products (name, price) VALUES (?, ?);";
@@ -61,6 +90,12 @@ public class ProductDao {
         }
     }
 
+    /**
+     * Updates an existing product.
+     *
+     * @param product The product to update.
+     * @return Product The updated product.
+     */
     public Product update(Product product){
         //id, name, price
         String sql = "UPDATE products SET name=?, price=? WHERE id=?;";
@@ -73,11 +108,25 @@ public class ProductDao {
         }
     }
 
+    /**
+     * Deletes a product.
+     *
+     * @param id The ID of the product.
+     * @return int The number of rows affected.
+     */
     public int delete(int id){
         String sql = "DELETE FROM products WHERE id=?;";
         return jdbcTemplate.update(sql, id);
     }
 
+    /**
+     * Maps a row in the ResultSet to a Product object.
+     *
+     * @param resultSet The result set to map.
+     * @param rowNumber The row number.
+     * @return Product The product object.
+     * @throws SQLException If an error occurs while mapping the result set.
+     */
     private Product mapToProduct(ResultSet resultSet, int rowNumber) throws SQLException {
         String name = resultSet.getString("name");
         return new Product(

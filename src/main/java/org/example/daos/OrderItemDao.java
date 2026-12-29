@@ -16,19 +16,42 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.List;
 
-//TODO: Add JavaDoc Comments
+/**
+ * Data access object for order items.
+ *
+ * @author Susan Ramos
+ */
 @Component
 public class OrderItemDao {
+    /**
+     * The JDBC template for querying the database.
+     */
     private final JdbcTemplate jdbcTemplate;
 
+    /**
+     * Creates a new order item data access object.
+     *
+     * @param dataSource The data source for the DAO.
+     */
     public OrderItemDao(DataSource dataSource) {
         this.jdbcTemplate = new JdbcTemplate(dataSource);
     }
 
+    /**
+     * Gets all order items.
+     *
+     * @return List of OrderItem
+     */
     public List<OrderItem> getAll(){
         return jdbcTemplate.query("SELECT * FROM order_items ORDER BY id;", this::mapToOrderItem);
     }
 
+    /**
+     * Gets an order item by ID.
+     *
+     * @param id The ID of the order item.
+     * @return OrderItem
+     */
     public OrderItem getById(int id){
         try{
             return jdbcTemplate.queryForObject("SELECT * FROM order_items WHERE id=?;", this::mapToOrderItem, id);
@@ -37,6 +60,12 @@ public class OrderItemDao {
         }
     }
 
+    /**
+     * Creates a new order item.
+     *
+     * @param orderItem The order item to create.
+     * @return OrderItem The created order item.
+     */
     public OrderItem create(OrderItem orderItem){
         //id, orderId, productId, quantity
         String sql = "INSERT INTO order_items (order_id, product_id, quantity) VALUES (?, ?, ?);";
@@ -62,6 +91,12 @@ public class OrderItemDao {
         }
     }
 
+    /**
+     * Updates an existing order item.
+     *
+     * @param orderItem The order item to update.
+     * @return OrderItem The updated order item.
+     */
     public OrderItem update(OrderItem orderItem){
         //id, orderId, productId, quantity
         String sql = "UPDATE order_items SET order_id=?, product_id=?, quantity=? WHERE id=?;";
@@ -75,11 +110,25 @@ public class OrderItemDao {
 
     }
 
+    /**
+     * Deletes an order item.
+     *
+     * @param id The ID of the order item.
+     * @return int The number of rows affected.
+     */
     public int delete(int id){
         String sql = "DELETE FROM order_items WHERE id=?;";
         return jdbcTemplate.update(sql, id);
     }
 
+    /**
+     * Maps a row in the ResultSet to an OrderItem object.
+     *
+     * @param resultSet The result set to map.
+     * @param rowNumber The row number.
+     * @return OrderItem The order item object.
+     * @throws SQLException If an error occurs while mapping the result set.
+     */
     private OrderItem mapToOrderItem(ResultSet resultSet, int rowNumber) throws SQLException {
         return new OrderItem(
                 resultSet.getInt("id"),
